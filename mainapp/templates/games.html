@@ -52,10 +52,15 @@
                     <td>{{ game.release_date }}</td>
                     <td>
                         {% if user.is_authenticated %}
-                            <form method="post" action="{% url 'buy_game' game.id %}">
-                                {% csrf_token %}
-                                <button type="submit">Buy</button>
-                            </form>
+                            {% if game.id in owned_games_ids %}
+                                <span>Owned</span>
+                                <a href="{% url 'review_game' game.id %}">Write review</a>
+                            {% else %}
+                                <form method="post" action="{% url 'buy_game' game.id %}">
+                                    {% csrf_token %}
+                                    <button type="submit">Buy</button>
+                                </form>
+                            {% endif %}
                         {% else %}
                             <a href="{% url 'login' %}">Login to buy</a>
                         {% endif %}

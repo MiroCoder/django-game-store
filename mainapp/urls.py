@@ -12,4 +12,5 @@ urlpatterns = [
         path('login', views.login_view, name='login'),
         path('buy_game/<uuid:game_id>/', views.buy_game, name='buy_game'),
         path('delete_game/<uuid:game_id>/', views.delete_game, name='delete_game'),
+        path('review_game/<uuid:game_id>/', views.review_game, name='review_game'),
 ]

@@ -1,9 +1,10 @@
 from collections import Counter
 from django import forms
 from django.contrib.auth.forms import UserCreationForm
-from .models import ProfileModel
+from .models import ProfileModel, Review
 from django.contrib.auth.models import User
 from django.db.models import Case, When
+
 
 class SignUpForm(UserCreationForm):
     email = forms.EmailField(required=True)
@@ -32,12 +33,25 @@ class SignUpForm(UserCreationForm):
         )
         return user
 
+
 class UserForm(forms.ModelForm):
     class Meta:
         model = User
         fields = ['username', 'email', 'password']
 
+
 class LoginForm(forms.Form):
     username = forms.CharField(label='User name')
     password = forms.CharField(label='Password', widget=forms.PasswordInput)
 
+
+class ReviewForm(forms.ModelForm):
+    class Meta:
+        model = Review
+        fields = ["rating", "text"]
+        widgets = {
+            "rating": forms.NumberInput(attrs={"min": 1, "max": 5}),
+            "text": forms.Textarea(
+                attrs={"rows": 3, "placeholder": "Write your review"}
+            ),
+        }

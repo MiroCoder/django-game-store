@@ -1,10 +1,10 @@
 from django.contrib.auth.forms import AuthenticationForm
 from django.shortcuts import render, get_object_or_404, redirect
 from django.http import HttpResponse
-from .forms import SignUpForm, UserForm
+from .forms import SignUpForm, UserForm, ReviewForm
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth import login, authenticate
-from .models import ProfileModel, Games
+from .models import ProfileModel, Games, Review
 from django.contrib import messages
 
 
@@ -13,7 +13,22 @@ def home(request):
 
 def games(request):
     all_games = Games.objects.all()
-    return render(request, 'games.html', {'games': all_games})
+    owned_games_ids = set()
+
+    if request.user.is_authenticated:
+        profile = ProfileModel.objects.filter(
+            user=request.user,
+        ).first()
+
+        if profile is not None:
+            owned_games_ids = set(profile.games_lib.values_list('id', flat=True))
+
+    context = {
+        'games': all_games,
+        'owned_games_ids': owned_games_ids,
+    }
+    return render(request, 'games.html', context)
+
 
 @login_required
 def buy_game(request, game_id):
@@ -105,3 +120,46 @@ def delete_game(request, game_id):
     if game in request.user.additional_info.games.all():
         request.user.additional_info.games.remove(game)
     return redirect('profile')
+
+
+@login_required
+def review_game(request, game_id):
+    game = get_object_or_404(Games, id=game_id)
+
+    profile = get_object_or_404(ProfileModel, user=request.user)
+
+    owns_game = profile.games_lib.filter(id=game.id).exists()
+
+    if not owns_game:
+        messages.error(
+            request, "You can review only games from your library."
+        )
+        return redirect('games')
+
+    existing_review = Review.objects.filter(
+        user=request.user,
+        game=game,
+    ).first()
+
+    if request.method == "POST":
+        form = ReviewForm(request.POST, instance=existing_review)
+
+        if form.is_valid():
+            review = form.save(commit=False)
+
+            review.user = request.user
+            review.game = game
+
+            review.save()
+
+            messages.success(request, "Review saved!")
+            return redirect('games')
+
+    else:
+        form = ReviewForm(instance=existing_review)
+
+    return render(
+        request,
+        "review_form.html",
+        {"form": form, "game": game},
+    )
