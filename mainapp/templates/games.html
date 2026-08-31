@@ -25,6 +25,16 @@
 
      <div class="container">
         <h1>Available Games</h1>
+         <form method="get">
+             <input
+                 type="text"
+                 name="q"
+                 value="{{ query }}"
+                 placeholder="Search games"
+                 >
+             <button type="submit">Search</button>
+         </form>
+
         <table>
             <thead>
                 <tr>
@@ -33,6 +43,7 @@
                     <th>Genre</th>
                     <th>Price</th>
                     <th>Release Date</th>
+                    <th>Rating</th>
                     <th>Action</th>
                 </tr>
             </thead>
@@ -50,6 +61,15 @@
                     <td>{{ game.genre }}</td>
                     <td>${{ game.regular_price }}</td>
                     <td>{{ game.release_date }}</td>
+
+                        <td>
+                            {% if game.average_rating %}
+                                {{ game.average_rating|floatformat:1 }}/5
+                            {% else %}
+                                No reviews
+                            {% endif %}
+                        </td>
+
                     <td>
                         {% if user.is_authenticated %}
                             {% if game.id in owned_games_ids %}
@@ -65,6 +85,8 @@
                             <a href="{% url 'login' %}">Login to buy</a>
                         {% endif %}
                     </td>
+
+
                 </tr>
                 {% endfor %}
             </tbody>

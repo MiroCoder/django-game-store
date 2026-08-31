@@ -6,13 +6,26 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth import login, authenticate
 from .models import ProfileModel, Games, Review
 from django.contrib import messages
+from django.db.models import Avg, Q
 
 
 def home(request):
     return render(request, 'home.html')
 
 def games(request):
-    all_games = Games.objects.all()
+    all_games = Games.objects.annotate(
+        average_rating=Avg("reviews__rating")
+    )
+
+    query = request.GET.get("q", "").strip()
+
+    if query:
+        all_games = all_games.filter(
+            Q(name__icontains=query)
+            | Q(genre__icontains=query)
+            | Q(company__icontains=query)
+        )
+
     owned_games_ids = set()
 
     if request.user.is_authenticated:
@@ -26,6 +39,7 @@ def games(request):
     context = {
         'games': all_games,
         'owned_games_ids': owned_games_ids,
+        'query': query,
     }
     return render(request, 'games.html', context)
 
