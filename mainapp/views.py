@@ -7,6 +7,7 @@ from django.contrib.auth import login, authenticate
 from .models import ProfileModel, Games, Review
 from django.contrib import messages
 from django.db.models import Avg, Q
+from django.views.decorators.http import require_POST
 
 
 def home(request):
@@ -45,6 +46,7 @@ def games(request):
 
 
 @login_required
+@require_POST
 def buy_game(request, game_id):
     game = get_object_or_404(Games, id=game_id)
     profile = ProfileModel.objects.get(user=request.user)
@@ -129,10 +131,11 @@ def login_view(request):
     return render(request, 'login.html', {'form': form})
 
 @login_required
+@require_POST
 def delete_game(request, game_id):
-    game = Games.objects.get(id=game_id)
-    if game in request.user.additional_info.games.all():
-        request.user.additional_info.games.remove(game)
+    game = get_object_or_404(Games, id=game_id)
+    profile = get_object_or_404(ProfileModel, user=request.user)
+    profile.games_lib.remove(game)
     return redirect('profile')
 
 

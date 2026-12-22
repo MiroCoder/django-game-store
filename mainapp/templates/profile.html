@@ -46,14 +46,14 @@
                     <ul>
                         {% for game in additional_info.games.all %}
                         <li>
-                            <img src="{{ game.image.url }}" alt="{{ game.name }}" style="width: 100px; height: auto; margin-right: 10px;">
+                            {% if game.image %}<img src="{{ game.image.url }}" alt="{{ game.name }}" style="width: 100px; height: auto; margin-right: 10px;">{% endif %}
                             <strong>{{ game.name }}</strong> ({{ game.genre }})<br>
                             <em>Release Date: {{ game.release_date }}</em><br>
                             <strong>Company:</strong> {{ game.company }}<br>
-<!--                            <form action="{% url 'delete_game' game.id %}" method="post">-->
-<!--                                {% csrf_token %}-->
-<!--                                <button type="submit">Remove Game</button>-->
-<!--                            </form>-->
+                            <form action="{% url 'delete_game' game.id %}" method="post">
+                                {% csrf_token %}
+                                <button type="submit">Remove Game</button>
+                            </form>
                         </li>
                         {% empty %}
                         <li>No games owned yet.</li>

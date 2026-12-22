@@ -1,5 +1,7 @@
 # Django Game Store
 
+[![CI](https://github.com/MiroCoder/django-game-store/actions/workflows/ci.yml/badge.svg)](https://github.com/MiroCoder/django-game-store/actions/workflows/ci.yml)
+
 Django web application for browsing a video-game catalog, purchasing games and managing a personal game library.
 
 ## Screenshots
@@ -16,8 +18,9 @@ Django web application for browsing a video-game catalog, purchasing games and m
 ## Features
 
 - Browse games with covers, genres, release dates and prices
-- View game details
-- Add purchased games to a personal library
+- Search by name, genre or company
+- Submit and update reviews for games in your library; view average ratings
+- Add and remove games from a personal library (simulated purchases; no payments)
 - User profiles and authentication
 - Django Admin for games and users
 - Image uploads for game covers
@@ -76,13 +79,9 @@ manage.py
 requirements.txt
 ```
 
-## Next Improvements
+## Tests
 
-- Search and filtering
-- Reviews and ratings
-- Automated tests
-- PostgreSQL configuration
-- REST API layer
+Run `python manage.py test` to verify review validation and authenticated library mutations. CI runs Django system checks, migrations and the test suite.
 
 ## Author
 
